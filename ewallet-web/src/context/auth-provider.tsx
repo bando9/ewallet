@@ -1,38 +1,79 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   ApiError,
   loginUser,
   refreshSession,
   logoutUser,
   getCurrentUser,
+  type AuthSessionResponse,
+  type AuthUserResponse,
+  type CurrentUserResponse,
+  type LoginPayload,
 } from "@/service/auth-api"
-import { AuthContext } from "./auth-context"
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthStatus,
+} from "./auth-context"
 
-const EMPTY_SESSION = { user: null, accessToken: null, expiresAtUtc: null }
+interface AuthState {
+  status: AuthStatus
+  user: AuthUserResponse | null
+  accessToken: string | null
+  expiresAtUtc: string | null
+}
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [auth, setAuth] = useState({ status: "checking", ...EMPTY_SESSION })
+const EMPTY_SESSION = {
+  user: null,
+  accessToken: null,
+  expiresAtUtc: null,
+} as const
 
-  const applySession = useCallback(({ user, accessToken, expiresAtUtc }) => {
-    setAuth({ status: "authenticated", user, accessToken, expiresAtUtc })
-  }, [])
+interface AuthProviderProps {
+  children: ReactNode
+}
 
-  const clearSession = useCallback(() => {
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [auth, setAuth] = useState<AuthState>({
+    status: "checking",
+    ...EMPTY_SESSION,
+  })
+
+  const applySession = useCallback(
+    ({ user, accessToken, expiresAtUtc }: AuthSessionResponse): void => {
+      setAuth({ status: "authenticated", user, accessToken, expiresAtUtc })
+    },
+    []
+  )
+
+  const clearSession = useCallback((): void => {
     setAuth({ status: "anonymous", ...EMPTY_SESSION })
   }, [])
 
   useEffect(() => {
     let active = true
+
     refreshSession()
-      .then((session) => active && applySession(session))
-      .catch(() => active && clearSession())
+      .then((session) => {
+        if (active) applySession(session)
+      })
+      .catch(() => {
+        if (active) clearSession()
+      })
+
     return () => {
       active = false
     }
   }, [applySession, clearSession])
 
   const login = useCallback(
-    async (credentials) => {
+    async (credentials: LoginPayload): Promise<AuthSessionResponse> => {
       const session = await loginUser(credentials)
       applySession(session)
       return session
@@ -40,36 +81,45 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [applySession]
   )
 
-  const refreshAccessToken = useCallback(async () => {
-    try {
-      const session = await refreshSession()
-      applySession(session)
-      return session
-    } catch (error) {
-      if (error instanceof ApiError && [401, 403].includes(error.status))
-        clearSession()
-      throw error
-    }
-  }, [applySession, clearSession])
+  const refreshAccessToken =
+    useCallback(async (): Promise<AuthSessionResponse> => {
+      try {
+        const session = await refreshSession()
+        applySession(session)
+        return session
+      } catch (error) {
+        if (error instanceof ApiError && [401, 403].includes(error.status)) {
+          clearSession()
+        }
+        throw error
+      }
+    }, [applySession, clearSession])
 
-  const loadCurrentUser = useCallback(async () => {
-    if (!auth.accessToken)
-      throw new ApiError(401, "Access Token belum tersedia.")
-    try {
-      return await getCurrentUser(auth.accessToken)
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error
-      const { accessToken } = await refreshAccessToken()
-      return getCurrentUser(accessToken)
-    }
-  }, [auth.accessToken, refreshAccessToken])
+  const loadCurrentUser =
+    useCallback(async (): Promise<CurrentUserResponse> => {
+      if (!auth.accessToken) {
+        throw new ApiError(401, "Access Token belum tersedia.")
+      }
 
-  const logout = useCallback(async () => {
-    await logoutUser()
-    clearSession()
+      try {
+        return await getCurrentUser(auth.accessToken)
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 401) throw error
+
+        const { accessToken } = await refreshAccessToken()
+        return getCurrentUser(accessToken)
+      }
+    }, [auth.accessToken, refreshAccessToken])
+
+  const logout = useCallback(async (): Promise<void> => {
+    try {
+      await logoutUser()
+    } finally {
+      clearSession()
+    }
   }, [clearSession])
 
-  const contextValue = useMemo(
+  const contextValue = useMemo<AuthContextValue>(
     () => ({
       ...auth,
       isAuthenticated:

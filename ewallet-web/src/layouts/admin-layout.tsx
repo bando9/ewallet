@@ -104,7 +104,7 @@ export default function AdminLayout() {
   const { user, logout } = UseAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const displayName = user?.name || "Admin"
+  const displayName = user?.fullName || "Admin"
   const initials =
     displayName
       .split(" ")

@@ -42,7 +42,7 @@ export function LoadingState({
 
   return (
     <Card className="w-full rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
-      <CardContent className="flex min-h-[220px] flex-col items-center justify-center p-0">
+      <CardContent className="flex min-h-55 flex-col items-center justify-center p-0">
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF4FF] text-[#1D61E7]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
@@ -55,15 +55,21 @@ export function LoadingState({
   )
 }
 
+interface EmptyStateProps {
+  title?: string
+  description?: string
+  actionLabel?: string
+  onAction?: () => void
+}
 export function EmptyState({
   title = "Belum ada transaksi",
   description = "Riwayat transaksi atau data yang kamu cari belum tersedia saat ini.",
   actionLabel,
   onAction,
-}) {
+}: EmptyStateProps) {
   return (
     <Card className="w-full rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
-      <CardContent className="flex min-h-[240px] flex-col items-center justify-center p-0">
+      <CardContent className="flex min-h-60 flex-col items-center justify-center p-0">
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F5F9] text-[#64748B]">
           <Inbox className="h-6 w-6" />
         </div>
@@ -86,14 +92,19 @@ export function EmptyState({
   )
 }
 
+interface ForbiddenStateProps {
+  title: string
+  description: string
+  onBack?: () => void
+}
 export function ForbiddenState({
   title = "Akses Ditolak",
   description = "Kamu tidak memiliki izin untuk mengakses halaman ini atau akunmu sedang ditangguhkan.",
   onBack,
-}) {
+}: ForbiddenStateProps) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F5F7FA] p-6 font-sans antialiased">
-      <Card className="w-full max-w-[440px] rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
+      <Card className="w-full max-w-110 rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
         <CardContent className="flex flex-col items-center p-0">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626]">
             <ShieldAlert className="h-7 w-7" />
@@ -126,14 +137,20 @@ export function ForbiddenState({
   )
 }
 
+interface SessionExpiredStateProps {
+  title: string
+  description: string
+  onLogin?: () => void
+}
+
 export function SessionExpiredState({
   title = "Sesi Telah Berakhir",
   description = "Demi keamanan akun KodaWallet kamu, silakan masuk kembali untuk melanjutkan aktivitas.",
   onLogin,
-}) {
+}: SessionExpiredStateProps) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F5F7FA] p-6 font-sans antialiased">
-      <Card className="w-full max-w-[440px] rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
+      <Card className="w-full max-w-110 rounded-3xl border-0 bg-white p-8 text-center shadow-none ring-0">
         <CardContent className="flex flex-col items-center p-0">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#D97706]">
             <ClockAlert className="h-7 w-7" />
@@ -166,6 +183,17 @@ export function SessionExpiredState({
   )
 }
 
+interface TransferSuccessStateProps {
+  amount?: string
+  recipientName?: string
+  recipientWallet?: string
+  referenceId?: string
+  date?: string
+  note?: string
+  onDone?: () => void
+  onNewTransfer?: () => void
+}
+
 export function TransferSuccessState({
   amount = "Rp75.000",
   recipientName = "Bima Pratama",
@@ -175,7 +203,7 @@ export function TransferSuccessState({
   note = "Bayar makan siang",
   onDone,
   onNewTransfer,
-}) {
+}: TransferSuccessStateProps) {
   const details = [
     { label: "Penerima", value: `${recipientName} (${recipientWallet})` },
     { label: "No. Referensi", value: referenceId },
@@ -185,7 +213,7 @@ export function TransferSuccessState({
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F5F7FA] p-6 font-sans antialiased">
-      <Card className="w-full max-w-[460px] rounded-3xl border-0 bg-white p-8 shadow-none ring-0">
+      <Card className="w-full max-w-115 rounded-3xl border-0 bg-white p-8 shadow-none ring-0">
         <CardContent className="p-0">
           <div className="flex flex-col items-center text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DCFCE7] text-[#16A34A]">
@@ -251,9 +279,15 @@ export function TransferSuccessState({
   )
 }
 
-/* ============================================================================
-   6. TRANSFER REJECTED STATE (Transfer Gagal / Ditolak)
-============================================================================ */
+interface TransferRejectedStateProps {
+  amount?: string
+  recipientName?: string
+  reason?: string
+  referenceId?: string
+  onRetry?: () => void
+  onBack?: () => void
+}
+
 export function TransferRejectedState({
   amount = "Rp75.000",
   recipientName = "Bima Pratama",
@@ -261,10 +295,10 @@ export function TransferRejectedState({
   referenceId = "TRX-20261117-8913",
   onRetry,
   onBack,
-}) {
+}: TransferRejectedStateProps) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F5F7FA] p-6 font-sans antialiased">
-      <Card className="w-full max-w-[460px] rounded-3xl border-0 bg-white p-8 shadow-none ring-0">
+      <Card className="w-full max-w-115 rounded-3xl border-0 bg-white p-8 shadow-none ring-0">
         <CardContent className="p-0">
           <div className="flex flex-col items-center text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626]">

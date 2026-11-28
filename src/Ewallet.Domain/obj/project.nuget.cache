@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "gK3mELRkM+k=",
+  "dgSpecHash": "EXVleWcQFxc=",
   "success": true,
-  "projectFilePath": "E:\\code\\koda-projects\\1-task\\fase-2\\koda-b1-weekly7\\src\\Ewallet.Domain\\Ewallet.Domain.csproj",
+  "projectFilePath": "E:\\code\\koda-projects\\0-vps\\ewallet\\src\\Ewallet.Domain\\Ewallet.Domain.csproj",
   "expectedPackageFiles": [],
   "logs": []
 }
